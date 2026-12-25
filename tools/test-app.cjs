@@ -547,6 +547,32 @@ test("the longest phrase fits a small phone", async () => {
   await solve(); await page.click("#ph-next"); await is("done");
 });
 
+test("other correct answers cannot be put together from the tiles", async () => {
+  await open();
+  const bad = await page.evaluate(() => {
+    const make = window.eval("phraseTask"), out = [];
+    const others = [["2.15", 0, "u redu je"], ["4.3", 0, "može pola kila sira"], ["4.3", 1, "može kila sira"], ["4.4", 3, "može pola kile jabuke"],
+      ["5.5", 0, "jedan čaj molimo"], ["5.10", 0, "račun molimo"], ["6.9", 0, "prvo levo"], ["6.10", 0, "drugo desno"], ["11.5", 2, "možete li da mi pozajmite soli"]];
+    for (const [id, f, other] of others) for (let i = 0; i < 20; i++) {
+      const { tray } = make(id, f);
+      if (other.split(" ").every((w) => tray.includes(w))) { out.push(id + " " + other); break; }
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+});
+
+test("a question with \"da li\" is also right without \"da\"", async () => {
+  for (const [id, words, right] of [["6.2", "je li daleko", true], ["7.8", "treba li mi recept", true], ["6.2", "li je daleko", false], ["1.2", "možete li ponovite", false]]) {
+    await open();
+    await page.evaluate((x) => window.eval('startPhrases(null, ["' + x + '"])'), id);
+    await is("phrase");
+    await pick(words.split(" "));
+    await page.click("#ph-check");
+    assert.match(await text("#ph-result"), right ? /Верно\. Можно и так/ : /Правильно так/, words);
+  }
+});
+
 const WORKERS = 6;
 async function runShard(shard) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });

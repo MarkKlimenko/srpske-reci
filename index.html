@@ -1402,7 +1402,10 @@ $("ph-check").addEventListener("click", () => {
   PS.checked = true;
   const id = PS.queue.shift(), now = Date.now(), given = PS.picked.map((t) => PS.tray[t]);
   const exact = given.join(" ") === PS.words.join(" ");
-  const right = exact || [...given].sort().join(" ") === [...PS.words].sort().join(" ");
+  const same = (a, b) => [...a].sort().join(" ") === [...b].sort().join(" ");
+  // "Da li je daleko?" and "Je li daleko?" are both right.
+  const short = PS.words[0] === "da" && PS.words[1] === "li" && given[0] !== "li" && same(given, PS.words.slice(1));
+  const right = exact || short || same(given, PS.words);
   const clean = right && !PS.hinted;
   if (!right) PS.again[id] = (PS.again[id] || 0) + 1;
   if (!PS.practice) {
@@ -1417,7 +1420,7 @@ $("ph-check").addEventListener("click", () => {
 
   const place = right ? given.map(() => true) : wordsInPlace(given, PS.words);
   $("ph-picked").innerHTML = given.map((w, i) => '<button disabled class="' + (place[i] ? "ok" : "bad") + '">' + esc(w) + "</button>").join("");
-  $("ph-verdict").textContent = exact ? "Верно" : right ? "Верно. Обычный порядок такой" : "Правильно так";
+  $("ph-verdict").textContent = exact ? "Верно" : short ? "Верно. Можно и так" : right ? "Верно. Обычный порядок такой" : "Правильно так";
   $("ph-verdict").style.color = right ? "" : "var(--accent)";
   $("ph-answer").textContent = PS.sr;
   $("ph-again").textContent = clean ? "" : "Фраза ещё вернётся";
