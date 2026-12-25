@@ -1,5 +1,5 @@
 // Bump VERSION on every release: a changed sw.js is what makes open apps reload.
-const VERSION = "2026-10-22.9";
+const VERSION = "2026-12-25.1";
 const CACHE = "srpske-reci-" + VERSION;
 const SHELL = ["./", "./index.html", "./words.js", "./grammar.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 

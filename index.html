@@ -153,6 +153,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 /* Tab bar */
 .view.tabbed{padding-bottom:24px}
+/* The word list scrolls on its own, so the button under it is always in reach. */
+#group{overflow:hidden;gap:14px;padding-bottom:14px}
+#gp-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#gp-list>button{flex:none;min-height:48px;padding:8px 16px}
+#gp-list .s,#gp-list .t{flex:1 1 0;min-width:0}
+#gp-list .s{font-family:var(--serif);font-size:17px}
+#gp-list .t{font-size:14px;color:var(--fg-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabbar{flex:none;touch-action:none;background:var(--bg-soft);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabbar>div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .tabbar button{min-height:60px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--fg-dim)}
@@ -295,7 +302,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 <!-- Done -->
 <section id="done" class="view" hidden>
-  <div style="height:8vh"></div>
+  <div class="top"><button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button></div>
   <div style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
     <div class="serif" style="font-size:40px" id="d-title"></div>
     <div class="dim" style="font-size:17px" id="d-sub"></div>
@@ -311,7 +318,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Groups -->
 <section id="groups" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="catalog" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column"><span class="dim small">Каталог</span><span class="title">Частотный словарь</span></div><div class="grow"></div><div class="dim" style="font-size:14px" id="g-total"></div>
   </div>
   <div class="groups" id="g-list"></div>
@@ -320,7 +327,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Themes -->
 <section id="themes" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="catalog" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column"><span class="dim small">Каталог</span><span class="title">По темам</span></div><div class="grow"></div><div class="dim" style="font-size:14px" id="t-total"></div>
   </div>
   <div class="groups" id="t-list"></div>
@@ -329,16 +336,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Theme -->
 <section id="theme" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="themes" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column"><span class="title" id="th-title"></span><span class="dim small" id="th-sub"></span></div>
   </div>
   <div class="groups" id="th-list"></div>
 </section>
 
+<!-- Group -->
+<section id="group" class="view tabbed" hidden>
+  <div class="top">
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <div style="display:flex;flex-direction:column;min-width:0"><span class="dim small" id="gp-crumb"></span><span class="title" id="gp-title"></span></div><div class="grow"></div><div class="dim" style="font-size:14px;white-space:nowrap" id="gp-count"></div>
+  </div>
+  <div class="list" id="gp-list"></div>
+  <button class="btn primary" id="gp-start"></button>
+  <div class="dim small" style="text-align:center" id="gp-note"></div>
+</section>
+
 <!-- Grammar -->
 <section id="grammar" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="catalog" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column"><span class="dim small">Каталог</span><span class="title">Грамматика</span></div>
   </div>
   <div class="groups" id="gr-list"></div>
@@ -347,7 +365,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Lesson -->
 <section id="lesson" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="grammar" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column;min-width:0"><span class="dim small" id="ls-crumb"></span><span class="title" id="ls-title"></span></div>
   </div>
   <div id="ls-body" class="lesson-body"></div>
@@ -356,7 +374,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Cheat sheet -->
 <section id="cheat" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="grammar" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column;min-width:0"><span class="dim small">Грамматика</span><span class="title" id="ch-title"></span></div>
   </div>
   <div id="ch-body" class="lesson-body"></div>
@@ -365,7 +383,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- How it works -->
 <section id="howto" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" data-go="settings" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div class="title">Как устроено обучение</div>
   </div>
   <div class="prose">
@@ -402,7 +420,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <!-- Word -->
 <section id="word" class="view tabbed" hidden>
   <div class="top">
-    <button class="icon-btn boxed big" id="w-back" aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div class="title" id="w-title"></div>
   </div>
   <div class="card" id="w-card"></div>
@@ -622,39 +640,72 @@ function daysLabel(d) {
 
 /* ---------- Navigation ---------- */
 
-const VIEWS = ["home", "catalog", "study", "done", "groups", "themes", "theme", "grammar", "lesson", "cheat", "dict", "word", "settings", "howto"];
-const TAB_OF = { home: "home", catalog: "catalog", groups: "catalog", themes: "catalog", theme: "catalog", grammar: "catalog", lesson: "catalog", cheat: "catalog", dict: "dict", word: "dict", settings: "settings", howto: "settings" };
+const VIEWS = ["home", "catalog", "study", "done", "groups", "themes", "theme", "group", "grammar", "lesson", "cheat", "dict", "word", "settings", "howto"];
+const TAB_OF = { home: "home", catalog: "catalog", groups: "catalog", themes: "catalog", theme: "catalog", group: "catalog", grammar: "catalog", lesson: "catalog", cheat: "catalog", dict: "dict", word: "dict", settings: "settings", howto: "settings" };
 
 // Shows the tab bar on tabbed screens and marks the tab the screen belongs to.
-function syncTabs(v) {
-  const tab = TAB_OF[v];
+function syncTabs(tab) {
   $("tabbar").hidden = !tab;
   $("tabbar").querySelectorAll("[data-tab]").forEach((b) => {
     if (b.dataset.tab === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
 }
+
+/* Every screen is a browser history entry, so the back button, the close button and the
+   system gesture are one thing. An entry holds all that is needed to draw the screen again:
+   v — view, d — how many screens are behind it, key / theme / lesson / n — what is open,
+   tab — tab to highlight, scroll and shown — the place in the list. */
+history.scrollRestoration = "manual";
 let view = "home";
-function go(v) {
-  view = v;
-  if (typeof reloadPending !== "undefined" && reloadPending && v !== "study") { location.reload(); return; }
+// These two live in memory only and cannot be drawn from a history entry.
+const isSession = (v) => v === "study" || v === "done";
+const scroller = (v) => $(v === "group" ? "gp-list" : v);
+
+function go(v, args, replace) {
+  const cur = history.state || {};
+  if (!replace) history.replaceState({ ...cur, scroll: scroller(view).scrollTop, shown: shownCount }, "");
+  const st = { v, d: (cur.d || 0) + (replace ? 0 : 1), ...args };
+  if (replace) history.replaceState(st, ""); else history.pushState(st, "");
+  if (reloadPending && !isSession(v)) { location.reload(); return; }
+  show(st);
+}
+function back() {
+  if ((history.state || {}).d) history.back(); else go("home", {}, true);
+}
+function show(st) {
+  const v = view = st.v;
+  $("sheet").hidden = true;
   for (const id of VIEWS) $(id).hidden = id !== v;
-  syncTabs(v);
-  $(v).scrollTop = 0;
+  syncTabs(st.tab || TAB_OF[v]);
+  scroller(v).scrollTop = 0;
   if (v === "home") renderHome();
   if (v === "catalog") { renderCatalog(); renderCatalogGrammar(); }
   if (v === "grammar") renderGrammar();
-  if (v === "lesson") renderLesson();
+  if (v === "lesson") { openN = st.lesson; renderLesson(); }
   if (v === "cheat") renderCheat();
   if (v === "howto") renderHowTo();
   if (v === "groups") renderGroups();
   if (v === "themes") renderThemes();
-  if (v === "theme") renderTheme();
-  if (v === "dict") renderDict(true);
+  if (v === "theme") { openTheme = st.theme; renderTheme(); }
+  if (v === "group") { openGroup = st.key; renderGroup(); }
+  if (v === "dict") { renderDict(true); while (shownCount < Math.min(st.shown || 0, results.length)) renderDict(false); }
+  if (v === "word") renderWord(st.n);
   if (v === "settings") renderSettings();
+  if (st.scroll !== undefined) scroller(v).scrollTop = st.scroll;
 }
+window.addEventListener("popstate", (e) => {
+  const st = e.state || { v: "home", d: 0 };
+  // Forward to cards that were closed or to an old summary: there is nothing to show.
+  if (isSession(st.v)) { history.back(); return; }
+  S = null;
+  if (reloadPending) { location.reload(); return; }
+  show(st);
+});
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-back]")) { back(); return; }
   const t = e.target.closest("[data-go]");
-  if (t) go(t.dataset.go);
+  if (!t) return;
+  if (t.dataset.go === view) show({ v: view }); else go(t.dataset.go);
 });
 
 /* ---------- Home ---------- */
@@ -733,19 +784,19 @@ function streakDays() {
 
 let S = null;
 
-function startSession(kind) {
+function startSession(kind, key = curKey(), replace = false) {
   const now = Date.now();
   let queue;
   if (kind === "review") queue = reviewDue(now);
-  else if (kind === "practice") queue = shuffle(groupWords(curKey()).filter((n) => !isLearned(n)));
+  else if (kind === "practice") queue = shuffle(groupWords(key).filter((n) => !isLearned(n)));
   else {
-    const words = groupWords(curKey()).filter((n) => !isLearned(n) && isDue(n, now));
+    const words = groupWords(key).filter((n) => !isLearned(n) && isDue(n, now));
     queue = [...words.filter((n) => card(n)), ...words.filter((n) => !card(n))];
   }
-  if (!queue.length && kind === "practice") queue = shuffle(groupWords(curKey()));
+  if (!queue.length && kind === "practice") queue = shuffle(groupWords(key));
   if (!queue.length) { go("home"); return; }
-  S = { kind, g: curKey(), queue, done: 0, start: now, again: {}, fresh: new Set(), shown: false, dirs: {} };
-  go("study");
+  S = { kind, g: key, wasDone: groupDone(key), queue, done: 0, start: now, again: {}, fresh: new Set(), shown: false, dirs: {} };
+  go("study", {}, replace);
   showCard();
 }
 
@@ -834,7 +885,7 @@ function reveal() {
   const now = Date.now();
   $("s-rate").querySelectorAll("button").forEach((b) => {
     const r = +b.dataset.r;
-    b.querySelector("small").textContent = S.kind === "practice" && r !== 4 ? (r === 0 ? "ещё раз" : "дальше") : schedule(card(n), r, now).label;
+    b.querySelector("small").textContent = S.kind === "practice" && (r !== 4 || isLearned(n)) ? (r === 0 ? "ещё раз" : "дальше") : schedule(card(n), r, now).label;
   });
   if (dirFor(n) === "ru" && P.set.speak) speak(W[n - 1][0]);
 }
@@ -845,7 +896,7 @@ function rate(r) {
   const now = Date.now();
   if (r === 0) S.again[n] = (S.again[n] || 0) + 1;
   let requeue = r === 0 ? 3 : 0;
-  if (S.kind !== "practice" || r === 4) {
+  if (S.kind !== "practice" || (r === 4 && !isLearned(n))) {
     if (!card(n)) S.fresh.add(n);
     const res = schedule(card(n), r, now);
     P.cards[n] = res.c;
@@ -863,7 +914,7 @@ $("s-show").addEventListener("click", reveal);
 $("s-ex").addEventListener("click", () => { P.set.ex = !P.set.ex; save(); renderFrontEx(); });
 $("s-rate").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) rate(+b.dataset.r); });
 $("s-speak1").addEventListener("click", () => speak(W[S.queue[0] - 1][0]));
-$("s-close").addEventListener("click", () => { S = null; go("home"); });
+$("s-close").addEventListener("click", back);
 document.addEventListener("keydown", (e) => {
   if (view !== "study" || e.metaKey || e.ctrlKey) return;
   if (e.key === " " || e.key === "Enter") { e.preventDefault(); reveal(); }
@@ -943,6 +994,9 @@ function finish() {
   if (s.kind === "review") {
     $("d-title").textContent = "Готово";
     $("d-sub").textContent = "Повторение закончено.";
+  } else if (s.wasDone) {
+    $("d-title").textContent = "Готово";
+    $("d-sub").textContent = cap(info.short) + " повторена. Расписание не менялось.";
   } else if (groupNow) {
     $("d-title").textContent = "Bravo!";
     $("d-sub").textContent = cap(info.short) + " выучена." + (wasCurrentAdvanced ? " Дальше — " + groupInfo(P.pos[course]).short + "." : "");
@@ -951,7 +1005,7 @@ function finish() {
     $("d-sub").textContent = s.kind === "practice" ? "Расписание не менялось." : "На сегодня всё. Остальные слова вернутся завтра.";
   }
 
-  $("d-group").hidden = s.kind === "review";
+  $("d-group").hidden = s.kind === "review" || s.wasDone;
   $("d-group").innerHTML = '<div class="between"><span>' + esc(cap(info.short)) + '</span><b>' + learned + " / " + words.length + "</b></div>" +
     '<div class="bar"><span style="width:' + (learned / words.length * 100) + '%;background:var(--ink)"></span></div>';
 
@@ -965,17 +1019,28 @@ function finish() {
   $("d-missed").innerHTML = '<div class="dim" style="font-size:14px">Ошибался чаще всего</div>' +
     missed.map(([n]) => '<div class="between" style="font-size:16px"><span class="serif">' + esc(W[n - 1][0]) + '</span><span class="dim">' + esc(ruQuestion(W[n - 1][1])) + "</span></div>").join("");
 
-  const main = $("d-main");
+  const main = $("d-main"), second = $("d-home");
+  doneGroup = g;
   main.hidden = false;
+  second.textContent = s.wasDone ? "Повторить ещё раз" : "На главную";
+  second.dataset.act = s.wasDone ? "practice" : "home";
   if (s.kind === "review") main.hidden = true;
+  else if (s.wasDone) { main.textContent = "К группе " + (parseKey(g).pop() + 1); main.dataset.act = "open"; }
   else if (groupNow && wasCurrentAdvanced) { main.textContent = "Начать: " + groupInfo(P.pos[course]).short; main.dataset.act = "group"; }
   else if (groupNow) main.hidden = true;
   else { main.textContent = "Прогнать ещё раз"; main.dataset.act = "practice"; }
   S = null;
-  go("done");
+  go("done", {}, true);
 }
-$("d-main").addEventListener("click", () => startSession($("d-main").dataset.act));
-$("d-home").addEventListener("click", () => go("home"));
+// The summary takes the place of the cards in history, and whatever follows takes the place of the summary.
+let doneGroup = null;
+function doneAct(act) {
+  if (act === "home") go("home", {}, true);
+  else if (act === "open") back();
+  else startSession(act, act === "practice" ? doneGroup : curKey(), true);
+}
+$("d-main").addEventListener("click", () => doneAct($("d-main").dataset.act));
+$("d-home").addEventListener("click", () => doneAct($("d-home").dataset.act));
 
 /* ---------- Groups ---------- */
 
@@ -1004,7 +1069,7 @@ function renderGroups() {
 
 $("g-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-key]");
-  if (b) selectGroup(b.dataset.key, () => go("home"));
+  if (b) go("group", { key: b.dataset.key });
 });
 
 // Makes key the current group of its course; jumping ahead of an unfinished group asks first.
@@ -1024,6 +1089,32 @@ function selectGroup(key, then) {
     onAlt: apply,
   });
 }
+
+// The one main action of a group; the group screen and the theme card share it.
+function groupAction(key) {
+  const course = courseOf(key), cur = P.pos[course], now = Date.now();
+  if (groupDone(key)) return { label: "Повторить группу", note: key === cur ? "Расписание не изменится" : "Текущая группа и расписание не изменятся", run: () => startSession("practice", key) };
+  if (!groupWords(key).some((n) => !isLearned(n) && isDue(n, now))) return { label: "Прогнать ещё раз", note: "На сегодня всё. Прогон не повлияет на расписание", run: () => startSession("practice", key) };
+  if (key === cur) return { label: "Учить группу", note: "Это текущая группа", run: () => { P.last = course; save(); startSession("group", key); } };
+  const from = course === "f" ? "группы " + (parseKey(cur)[1] + 1) : "«" + groupInfo(cur).short + "»";
+  return { label: "Учить эту группу", note: "Станет текущей вместо " + from, run: () => selectGroup(key, () => startSession("group", key)) };
+}
+
+let openGroup = "f:0";
+function renderGroup() {
+  const key = openGroup, words = groupWords(key), info = groupInfo(key), act = groupAction(key);
+  $("gp-crumb").textContent = info.crumb;
+  $("gp-title").textContent = cap(info.short);
+  $("gp-count").textContent = (groupDone(key) ? "выучена · " : "") + groupLearnedCount(key) + "/" + words.length;
+  $("gp-list").innerHTML = words.map((n) => '<button data-n="' + n + '"><span class="s">' + esc(W[n - 1][0]) + '</span><span class="t">' + esc(W[n - 1][1]) + '</span><span class="dot ' + (isLearned(n) ? "learned" : isLearning(n) ? "learning" : "") + '"></span></button>').join("");
+  $("gp-start").textContent = act.label;
+  $("gp-note").textContent = act.note;
+}
+$("gp-start").addEventListener("click", () => groupAction(openGroup).run());
+$("gp-list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-n]");
+  if (b) go("word", { n: +b.dataset.n, tab: "catalog" });
+});
 
 function renderThemes() {
   const done = T.filter((_, i) => themeDone(i)).length;
@@ -1052,7 +1143,7 @@ function renderThemes() {
 let openTheme = 0;
 $("t-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-theme]");
-  if (b) { openTheme = +b.dataset.theme; go("theme"); }
+  if (b) go("theme", { theme: +b.dataset.theme });
 });
 
 function renderTheme() {
@@ -1068,16 +1159,17 @@ function renderTheme() {
     html += '<div class="g ' + cls + '" data-key="' + key + '" role="button" tabindex="0">' +
       '<span class="between" style="width:100%"><span style="font-size:16px;font-weight:' + (cur || isDone ? 600 : 400) + '">' + "Группа " + (g + 1) + (cur ? " · сейчас" : isDone ? " · выучена" : "") + '</span><span style="font-size:14px;' + (cur ? "font-weight:600;color:var(--accent)" : "color:var(--fg-dim)") + '">' + learned + "/" + gw.length + "</span></span>" +
       '<span class="words">' + gw.map((n) => '<span class="' + (isLearned(n) ? "learned" : isLearning(n) ? "learning" : "") + '">' + esc(W[n - 1][0]) + "</span>").join(" · ") + "</span>" +
-      (cur ? '<span class="legend"><span><i style="background:var(--fg)"></i>выучено</span><span><i style="background:var(--accent)"></i>учу</span><span><i style="background:var(--fg-dim)"></i>новое</span></span><button class="btn primary" data-learn="' + key + '">Учить группу ' + (g + 1) + "</button>" : "") +
+      (cur ? '<span class="legend"><span><i style="background:var(--fg)"></i>выучено</span><span><i style="background:var(--accent)"></i>учу</span><span><i style="background:var(--fg-dim)"></i>новое</span></span><button class="btn primary" data-learn="' + key + '">' + groupAction(key).label + "</button>" : "") +
       "</div>";
   });
   $("th-list").innerHTML = html;
 }
 
 $("th-list").addEventListener("click", (e) => {
-  if (e.target.closest("[data-learn]")) { P.last = "t"; save(); startSession("group"); return; }
+  const learn = e.target.closest("[data-learn]");
+  if (learn) { groupAction(learn.dataset.learn).run(); return; }
   const b = e.target.closest("[data-key]");
-  if (b && b.dataset.key !== P.pos.t) selectGroup(b.dataset.key, () => renderTheme());
+  if (b) go("group", { key: b.dataset.key });
 });
 
 /* ---------- Grammar ---------- */
@@ -1146,10 +1238,9 @@ $("gr-list").addEventListener("click", (e) => {
 
 let openN = 0;
 function openLesson(n) {
-  openN = n;
   gram().last = n;
   save();
-  go("lesson");
+  go("lesson", { lesson: n });
 }
 
 function renderLesson() {
@@ -1338,10 +1429,9 @@ function renderDict(reset) {
 $("q").addEventListener("input", () => renderDict(true));
 $("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; renderDict(true); } });
 $("d-more").addEventListener("click", () => renderDict(false));
-$("d-list").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) openWord(+b.dataset.n); });
+$("d-list").addEventListener("click", (e) => { const b = e.target.closest("[data-n]"); if (b) go("word", { n: +b.dataset.n }); });
 
-function openWord(n) {
-  const scroll = $("dict").scrollTop;
+function renderWord(n) {
   $("w-title").textContent = "№" + n;
   $("w-card").innerHTML = backHtml(n, true);
   const c = card(n);
@@ -1354,11 +1444,6 @@ function openWord(n) {
   }
   const where = (n <= FREQ ? ["Частотный, группа " + (Math.floor((n - 1) / GROUP) + 1)] : []).concat((THEMES_OF[n] || []).map((i) => "тема «" + T[i][1] + "»"));
   $("w-status").innerHTML = '<div class="dim">' + status + '</div><div class="small dim">' + esc(where.join(" · ")) + "</div>";
-  $("w-back").onclick = () => { $("word").hidden = true; $("dict").hidden = false; view = "dict"; $("dict").scrollTop = scroll; };
-  for (const id of VIEWS) $(id).hidden = id !== "word";
-  view = "word";
-  syncTabs("word");
-  $("word").scrollTop = 0;
 }
 
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-say]"); if (b) speak(W[+b.dataset.say - 1][0]); });
@@ -1467,7 +1552,7 @@ function toast(t) {
    every return to the foreground; a new worker takes over and the page reloads once
    the user is not in the middle of a session. */
 let swReg = null, reloadPending = false;
-function reloadIfIdle() { if (reloadPending && view !== "study") location.reload(); }
+function reloadIfIdle() { if (reloadPending && !isSession(view)) location.reload(); }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) return;
   if (swReg) swReg.update().catch(() => {});
@@ -1482,7 +1567,10 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
     reloadIfIdle();
   });
 }
-go("home");
+// A reload keeps the entry, so the app comes back to the same screen.
+const boot = history.state && VIEWS.includes(history.state.v) && !isSession(history.state.v) ? history.state : { v: "home", d: (history.state || {}).d || 0 };
+history.replaceState(boot, "");
+show(boot);
 </script>
 </body>
 </html>
