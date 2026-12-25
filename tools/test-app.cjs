@@ -1,7 +1,7 @@
-// Browser tests for opening groups and for "back".
+// Browser tests: groups, "back" and the phrase trainer.
 //
 //   npm i --no-save playwright-core     (or NODE_PATH to any folder that has it)
-//   CHROME=/path/to/chrome node tools/test-navigation.cjs
+//   CHROME=/path/to/chrome node tools/test-app.cjs
 const { chromium } = require("playwright-core");
 const assert = require("node:assert/strict");
 const path = require("node:path");
@@ -300,7 +300,254 @@ test("a reload in the middle of the cards goes home", async () => {
   await is("home");
 });
 
-const WORKERS = 4;
+
+/* ---------- Phrases ---------- */
+
+const NOW = () => Date.now();
+const phDue = (id, days, extra) => ({ [id]: { i: 1, e: 2.5, due: NOW() + days * DAY, l: 0, d: ["2026-01-01"], f: 1, ...extra } });
+const allPhrases = () => page.evaluate(() => window.PHRASES.flatMap((s) => s[1].map((p) => p[0])));
+const answer = () => page.evaluate(() => window.eval("PS.words"));
+const phrases = async () => (await progress()).ph || {};
+const picked = () => page.locator("#ph-picked button").allInnerTexts();
+async function pick(words) {
+  for (const w of words) await page.locator("#ph-tray button:not([disabled])").filter({ hasText: new RegExp("^" + w + "$") }).first().click();
+}
+const wrongWord = async () => { const a = await answer(); return (await page.locator("#ph-tray button").allInnerTexts()).find((w) => !a.includes(w)); };
+const solve = async () => { await pick(await answer()); await page.click("#ph-check"); };
+async function solveAll() { for (let i = 0; i < 60 && (await screen()) === "phrase"; i++) { await solve(); await page.click("#ph-next"); } }
+const openPhrases = async () => { await page.click('[data-tab="catalog"]'); await page.click('.cat[data-go="phrases"]'); };
+
+test("phrase data: ids are unique, slots match, wrong words are really wrong", async () => {
+  await open();
+  const problems = await page.evaluate(() => {
+    const out = [], ids = new Set(), words = window.eval("phraseWords");
+    for (const [, list] of window.PHRASES) for (const [id, sr, ru, extra, fills] of list) {
+      if (ids.has(id)) out.push(id + " repeated"); ids.add(id);
+      if (sr.includes("{}") !== !!fills || ru.includes("{}") !== !!fills) out.push(id + " slot");
+      for (const f of fills || [["", "", ""]]) {
+        const a = words(sr.replace("{}", f[0])), bad = (extra + " " + (f[2] || "")).split(" ").filter(Boolean);
+        if (!f[1] && fills) out.push(id + " no translation");
+        for (const w of bad) if (a.some((x) => x.toLowerCase() === w.toLowerCase())) out.push(id + " " + w + " is in the answer");
+        if (a.some((w) => /[.,!?…]/.test(w))) out.push(id + " punctuation");
+      }
+    }
+    return out;
+  });
+  assert.deepEqual(problems, []);
+});
+
+test("every phrase and every fill can be put together", async () => {
+  await open();
+  const bad = await page.evaluate(() => {
+    const make = window.eval("phraseTask"), out = [];
+    for (const [, list] of window.PHRASES) for (const p of list) for (let f = 0; f < (p[4] || [0]).length; f++) {
+      const t = make(p[0], f), tray = [...t.tray];
+      for (const w of t.words) { const i = tray.indexOf(w); if (i < 0) out.push(p[0] + ":" + f + " misses " + w); else tray.splice(i, 1); }
+      if (tray.length < 3 || tray.length > 4) out.push(p[0] + ":" + f + " wrong words: " + tray.join(" "));
+      if (/[{}]/.test(t.sr + t.ru) || t.sr[0] !== t.sr[0].toUpperCase() || t.ru[0] !== t.ru[0].toUpperCase()) out.push(p[0] + ":" + f + " text");
+    }
+    return out;
+  });
+  assert.deepEqual(bad, []);
+});
+
+test("home offers seven phrases and finishing them counts for today", async () => {
+  await open();
+  assert.equal(await text("#h-phrases-n"), "7");
+  await page.click("#h-phrases");
+  await is("phrase");
+  assert.equal(await text("#ph-count"), "1 / 7");
+  await solveAll();
+  await is("done");
+  assert.equal(Object.keys(await phrases()).length, 7);
+  await back(); await is("home");
+  assert.match(await text("#h-phrases"), /на сегодня готово/);
+  await page.click("#h-phrases"); await is("phrase");
+});
+
+test("leaving halfway keeps what was done and lowers the number", async () => {
+  await open();
+  await page.click("#h-phrases");
+  for (let i = 0; i < 2; i++) { await solve(); await page.click("#ph-next"); }
+  await page.click("#phrase [data-back]"); await is("home");
+  assert.equal(await text("#h-phrases-n"), "5");
+});
+
+test("a word goes into the phrase and comes back", async () => {
+  await open();
+  await page.click("#h-phrases");
+  const [first] = await answer();
+  assert.equal(await page.locator("#ph-check").isDisabled(), true);
+  await pick([first]);
+  assert.deepEqual(await picked(), [first]);
+  await page.click("#ph-picked button");
+  assert.deepEqual(await picked(), []);
+  await pick([first]);
+  assert.deepEqual(await picked(), [first]);
+});
+
+test("the first word does not give itself away with a capital letter", async () => {
+  await open();
+  await page.click("#h-phrases");
+  const w = (await answer())[0];
+  assert.equal(w, w.toLowerCase());
+});
+
+test("a mistake marks the wrong word, shows the phrase and brings it back", async () => {
+  await open();
+  await page.click("#h-phrases");
+  const a = await answer(), sr = await page.evaluate(() => window.eval("PS.sr")), bad = await wrongWord();
+  await pick([bad, ...a.slice(1)]);
+  await page.click("#ph-check");
+  assert.deepEqual(await page.locator("#ph-picked .bad").allInnerTexts(), [bad]);
+  assert.match(await text("#ph-result"), /Правильно так/);
+  assert.ok((await text("#ph-result")).includes(sr));
+  await page.click("#ph-next");
+  assert.equal(await text("#ph-count"), "1 / 7");
+  const seen = [];
+  for (let i = 0; i < 4; i++) { seen.push(await page.evaluate(() => window.eval("PS.sr"))); await solve(); await page.click("#ph-next"); }
+  assert.ok(seen.includes(sr));
+});
+
+test("a phrase with a missing word is a mistake", async () => {
+  await open();
+  await page.click("#h-phrases");
+  await pick((await answer()).slice(0, -1));
+  await page.click("#ph-check");
+  assert.match(await text("#ph-result"), /Правильно так/);
+});
+
+test("right words in another order are accepted", async () => {
+  await open();
+  await page.click("#h-phrases");
+  await pick((await answer()).reverse());
+  await page.click("#ph-check");
+  assert.match(await text("#ph-result"), /порядок/);
+  await page.click("#ph-next");
+  assert.equal(await text("#ph-count"), "2 / 7");
+});
+
+test("a hint removes wrong words and adds the right one, but the phrase comes back", async () => {
+  await open();
+  await page.click("#h-phrases");
+  const a = await answer();
+  await pick([await wrongWord()]);
+  await page.click("#ph-hint");
+  assert.deepEqual(await picked(), a.slice(0, 1));
+  for (let i = 1; i < a.length; i++) await page.click("#ph-hint");
+  assert.deepEqual(await picked(), a);
+  await page.click("#ph-hint");
+  assert.deepEqual(await picked(), a);
+  await page.click("#ph-check");
+  assert.match(await text("#ph-result"), /Верно/);
+  await page.click("#ph-next");
+  assert.equal(await text("#ph-count"), "1 / 7");
+});
+
+test("every repetition takes the next word of the slot", async () => {
+  await open({ ph: phDue("4.5", -1) });
+  await page.click("#h-phrases");
+  assert.equal(await page.evaluate(() => window.eval("PS.sr")), "Jedan burek sa mesom, molim.");
+  await solve(); await page.click("#ph-next");
+  assert.equal((await phrases())["4.5"].f, 2);
+});
+
+test("a mistake repeats the same word of the slot", async () => {
+  await open({ ph: phDue("4.5", -1) });
+  await page.click("#h-phrases");
+  await pick([await wrongWord()]); await page.click("#ph-check"); await page.click("#ph-next");
+  assert.equal((await phrases())["4.5"].f, 1);
+});
+
+test("a phrase is learned after two different days", async () => {
+  await open({ ph: phDue("5.10", -1) });
+  await openPhrases();
+  assert.match(await text('#pl-list [data-set="4"]'), /0\/10/);
+  await page.click("#pl-start");
+  await solve(); await page.click("#ph-next");
+  await page.click("#phrase [data-back]"); await is("phrases");
+  assert.match(await text('#pl-list [data-set="4"]'), /1\/10/);
+});
+
+test("a situation opens, shows its phrases and trains only them", async () => {
+  await open();
+  await openPhrases();
+  await page.click('#pl-list [data-set="4"]');
+  await is("phraseset");
+  assert.equal(await page.locator("#ps-list button").count(), 10);
+  await page.click("#ps-start");
+  for (let i = 0; i < 7; i++) {
+    assert.match(await page.evaluate(() => window.eval("PS.queue[0]")), /^5\./);
+    await solve(); await page.click("#ph-next");
+  }
+  await is("done");
+  await back(); await is("phraseset");
+  await back(); await is("phrases");
+  await back(); await is("catalog");
+});
+
+test("a finished situation can be repeated without moving the schedule", async () => {
+  await open();
+  const ids = (await allPhrases()).filter((x) => x.startsWith("13."));
+  await open({ ph: Object.assign({}, ...ids.map((id) => phDue(id, 20, { d: ["2026-01-01", "2026-01-02"] }))) });
+  const before = await phrases();
+  await openPhrases();
+  assert.match(await text('#pl-list [data-set="12"]'), /выучено/);
+  await page.click('#pl-list [data-set="12"]');
+  await page.click("#ps-start");
+  await solveAll();
+  await is("done");
+  assert.deepEqual(await phrases(), before);
+});
+
+test("when everything is scheduled for later the trainer still works", async () => {
+  await open();
+  const ids = await allPhrases();
+  await open({ ph: Object.assign({}, ...ids.map((id) => phDue(id, 20))) });
+  await page.click("#h-phrases");
+  await is("phrase");
+  await solveAll();
+  await is("done");
+});
+
+test("phrases do not touch word cards", async () => {
+  await open(FIRST_DONE);
+  const before = await progress();
+  await page.click("#h-phrases");
+  await solveAll();
+  const after = await progress();
+  assert.deepEqual([after.cards, after.pos], [before.cards, before.pos]);
+});
+
+test("the system gesture leaves the phrase, and forward does not show a dead screen", async () => {
+  await open();
+  await page.click("#h-phrases");
+  await gesture(); await is("home");
+  await page.evaluate(() => history.forward()); await page.waitForTimeout(200);
+  await is("home");
+});
+
+test("«Ещё фразы» on the summary starts new ones, and back still leads home", async () => {
+  await open();
+  await page.click("#h-phrases");
+  await solveAll();
+  await page.click("#d-main"); await is("phrase");
+  await solveAll();
+  assert.equal(Object.keys(await phrases()).length, 14);
+  await back(); await is("home");
+});
+
+test("the longest phrase fits a small phone", async () => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open();
+  await page.evaluate(() => window.eval('startPhrases(null, ["12.4"])'));
+  await is("phrase");
+  const box = await page.evaluate(() => { const v = document.getElementById("phrase"); return [v.scrollWidth, v.clientWidth]; });
+  assert.ok(box[0] <= box[1]);
+  await solve(); await page.click("#ph-next"); await is("done");
+});
+
+const WORKERS = 6;
 async function runShard(shard) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   let failed = 0;

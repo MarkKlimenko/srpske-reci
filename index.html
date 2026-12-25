@@ -151,12 +151,25 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{width:8px;height:8px;border-radius:4px;display:block}
 
+/* Phrase trainer */
+#ph-q{font-size:24px;line-height:1.3;font-weight:600}
+.tiles{display:flex;flex-wrap:wrap;align-content:flex-start;gap:10px}
+#ph-picked{min-height:106px}
+.tiles button{min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line-strong);background:var(--bg-soft);font-family:var(--serif);font-size:19px}
+#ph-tray button:disabled{border-style:dashed;background:transparent;color:transparent}
+#ph-picked .ok{background:var(--ink);color:var(--on-ink);border-color:var(--ink);opacity:1}
+#ph-picked .bad{background:var(--accent-soft);color:var(--accent);border:2px solid var(--accent);opacity:1}
+.btn.ghost{border:0;background:transparent;color:var(--fg-dim)}
+#ph-check:disabled{opacity:.45}
+#ps-list .two .s{font-size:17px}
+#ps-list .two .t{white-space:normal}
+
 /* Tab bar */
 .view.tabbed{padding-bottom:24px}
 /* The word list scrolls on its own, so the button under it is always in reach. */
-#group{overflow:hidden;gap:14px;padding-bottom:14px}
-#gp-list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#gp-list>button{flex:none;min-height:48px;padding:8px 16px}
+.view.pinned{overflow:hidden;gap:14px;padding-bottom:14px}
+.pinned>.list{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.pinned>.list>button{flex:none;min-height:48px;padding:8px 16px}
 #gp-list .s,#gp-list .t{flex:1 1 0;min-width:0}
 #gp-list .s{font-family:var(--serif);font-size:17px}
 #gp-list .t{font-size:14px;color:var(--fg-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -259,6 +272,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <span class="big" id="h-review-n"></span>
   </button>
 
+  <button class="panel" id="h-phrases" style="text-align:left;flex-direction:row;align-items:center;justify-content:space-between">
+    <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:16px" id="h-phrases-t"></span><span class="dim small" id="h-phrases-sub"></span></span>
+    <span class="big" id="h-phrases-n"></span>
+  </button>
+
   <div class="grow"></div>
   <div class="dim small" style="text-align:center" id="h-foot"></div>
 </section>
@@ -269,6 +287,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="list">
     <button data-go="groups" class="cat"><span class="cat-body"><span class="between"><b>Частотный словарь</b><span class="dim small" id="c-f-count"></span></span><span class="dim small" id="c-f-sub"></span><span class="bar" style="height:6px"><span id="c-f-bar" style="background:var(--ink)"></span></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button data-go="themes" class="cat"><span class="cat-body"><span class="between"><b>По темам</b><span class="dim small" id="c-t-count"></span></span><span class="dim small" id="c-t-sub"></span><span class="bar" style="height:6px"><span id="c-t-bar" style="background:var(--ink)"></span></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button data-go="phrases" class="cat"><span class="cat-body"><span class="between"><b>Фразы</b><span class="dim small" id="c-p-count"></span></span><span class="dim small" id="c-p-sub"></span><span class="bar" style="height:6px"><span id="c-p-bar" style="background:var(--ink)"></span></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
     <button data-go="grammar" class="cat"><span class="cat-body"><span class="between"><b>Грамматика</b><span class="dim small" id="c-g-count"></span></span><span class="dim small">A1–B2 · упражнения с проверкой · шпаргалка</span><span class="bar" style="height:6px"><span id="c-g-bar" style="background:var(--ink)"></span></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
   <div class="dim" style="font-size:14px;line-height:1.45;padding:0 4px">Слово, выученное в одном разделе, засчитывается и в другом.</div>
@@ -343,7 +362,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </section>
 
 <!-- Group -->
-<section id="group" class="view tabbed" hidden>
+<section id="group" class="view tabbed pinned" hidden>
   <div class="top">
     <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
     <div style="display:flex;flex-direction:column;min-width:0"><span class="dim small" id="gp-crumb"></span><span class="title" id="gp-title"></span></div><div class="grow"></div><div class="dim" style="font-size:14px;white-space:nowrap" id="gp-count"></div>
@@ -351,6 +370,48 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
   <div class="list" id="gp-list"></div>
   <button class="btn primary" id="gp-start"></button>
   <div class="dim small" style="text-align:center" id="gp-note"></div>
+</section>
+
+<!-- Phrases -->
+<section id="phrases" class="view tabbed" hidden>
+  <div class="top">
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <div style="display:flex;flex-direction:column"><span class="dim small">Каталог</span><span class="title">Фразы</span></div><div class="grow"></div><div class="dim" style="font-size:14px" id="pl-total"></div>
+  </div>
+  <button class="btn primary" id="pl-start"></button>
+  <div class="list" id="pl-list"></div>
+</section>
+
+<!-- Phrases of one situation -->
+<section id="phraseset" class="view tabbed pinned" hidden>
+  <div class="top">
+    <button class="icon-btn boxed big" data-back aria-label="Назад"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button>
+    <div style="display:flex;flex-direction:column;min-width:0"><span class="dim small">Фразы</span><span class="title" id="ps-title"></span></div><div class="grow"></div><div class="dim" style="font-size:14px;white-space:nowrap" id="ps-count"></div>
+  </div>
+  <div class="list" id="ps-list"></div>
+  <button class="btn primary" id="ps-start"></button>
+  <div class="dim small" style="text-align:center" id="ps-note"></div>
+</section>
+
+<!-- Phrase trainer -->
+<section id="phrase" class="view" hidden>
+  <div class="top">
+    <button class="icon-btn boxed" data-back aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    <div class="progress"><span id="ph-bar"></span></div>
+    <div class="dim small" id="ph-count" style="min-width:56px;text-align:right"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;padding-top:8px"><div class="dim small" id="ph-set"></div><div id="ph-q"></div></div>
+  <div class="tiles" id="ph-picked" aria-label="Фраза"></div>
+  <div class="sep"></div>
+  <div class="tiles" id="ph-tray" aria-label="Слова"></div>
+  <div class="panel" id="ph-result" aria-live="polite" style="flex-direction:row;align-items:center" hidden>
+    <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px"><b id="ph-verdict" style="font-size:14px"></b><span class="serif" style="font-size:22px;line-height:1.35" id="ph-answer"></span><span class="dim small" id="ph-again"></span></div>
+    <button class="speak" id="ph-speak" aria-label="Произнести"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+  </div>
+  <div class="grow"></div>
+  <button class="btn ghost" id="ph-hint">Подсказать слово</button>
+  <button class="btn ink" id="ph-check">Проверить</button>
+  <button class="btn ink" id="ph-next" hidden>Дальше</button>
 </section>
 
 <!-- Grammar -->
@@ -397,6 +458,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <p>Когда вспомнил его в <b id="ht-need"></b> разных дня. День начинается в 4 утра. Число дней — в настройках.</p>
     <h2>Когда следующая группа</h2>
     <p>Когда выучены все слова текущей. Обычно это 2 дня: в первый день знакомишься, во второй вспоминаешь — и группа закрыта. Выходит около 20 новых слов в день. Перейти раньше можно через каталог.</p>
+    <h2>Фразы</h2>
+    <p>Русскую фразу собираешь из сербских слов, среди них есть лишние. В день — 7 фраз: сначала те, что пора повторить, потом новые. Слова внутри фразы меняются: «бурек с сыром», в другой раз — «с мясом».</p>
+    <p>Фраза выучена, когда собрал её без ошибок и подсказок в столько же разных дней, что и слово.</p>
     <h2>Повторить старые</h2>
     <p>Слова из пройденных групп, у которых подошёл срок. Они закрепляют слова надолго — проходи их каждый день.</p>
   </div>
@@ -482,6 +546,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <div class="toast" id="toast" hidden></div>
 
 <script src="words.js"></script>
+<script src="phrases.js"></script>
 <script src="grammar.js"></script>
 <script>
 "use strict";
@@ -640,8 +705,8 @@ function daysLabel(d) {
 
 /* ---------- Navigation ---------- */
 
-const VIEWS = ["home", "catalog", "study", "done", "groups", "themes", "theme", "group", "grammar", "lesson", "cheat", "dict", "word", "settings", "howto"];
-const TAB_OF = { home: "home", catalog: "catalog", groups: "catalog", themes: "catalog", theme: "catalog", group: "catalog", grammar: "catalog", lesson: "catalog", cheat: "catalog", dict: "dict", word: "dict", settings: "settings", howto: "settings" };
+const VIEWS = ["home", "catalog", "study", "done", "groups", "themes", "theme", "group", "phrases", "phraseset", "phrase", "grammar", "lesson", "cheat", "dict", "word", "settings", "howto"];
+const TAB_OF = { home: "home", catalog: "catalog", groups: "catalog", themes: "catalog", theme: "catalog", group: "catalog", phrases: "catalog", phraseset: "catalog", grammar: "catalog", lesson: "catalog", cheat: "catalog", dict: "dict", word: "dict", settings: "settings", howto: "settings" };
 
 // Shows the tab bar on tabbed screens and marks the tab the screen belongs to.
 function syncTabs(tab) {
@@ -653,13 +718,13 @@ function syncTabs(tab) {
 
 /* Every screen is a browser history entry, so the back button, the close button and the
    system gesture are one thing. An entry holds all that is needed to draw the screen again:
-   v — view, d — how many screens are behind it, key / theme / lesson / n — what is open,
+   v — view, d — how many screens are behind it, key / theme / lesson / n / set — what is open,
    tab — tab to highlight, scroll and shown — the place in the list. */
 history.scrollRestoration = "manual";
 let view = "home";
-// These two live in memory only and cannot be drawn from a history entry.
-const isSession = (v) => v === "study" || v === "done";
-const scroller = (v) => $(v === "group" ? "gp-list" : v);
+// These live in memory only and cannot be drawn from a history entry.
+const isSession = (v) => v === "study" || v === "phrase" || v === "done";
+const scroller = (v) => $(v === "group" ? "gp-list" : v === "phraseset" ? "ps-list" : v);
 
 function go(v, args, replace) {
   const cur = history.state || {};
@@ -679,7 +744,7 @@ function show(st) {
   syncTabs(st.tab || TAB_OF[v]);
   scroller(v).scrollTop = 0;
   if (v === "home") renderHome();
-  if (v === "catalog") { renderCatalog(); renderCatalogGrammar(); }
+  if (v === "catalog") { renderCatalog(); renderCatalogPhrases(); renderCatalogGrammar(); }
   if (v === "grammar") renderGrammar();
   if (v === "lesson") { openN = st.lesson; renderLesson(); }
   if (v === "cheat") renderCheat();
@@ -688,6 +753,8 @@ function show(st) {
   if (v === "themes") renderThemes();
   if (v === "theme") { openTheme = st.theme; renderTheme(); }
   if (v === "group") { openGroup = st.key; renderGroup(); }
+  if (v === "phrases") renderPhrases();
+  if (v === "phraseset") { openSet = st.set; renderPhraseSet(); }
   if (v === "dict") { renderDict(true); while (shownCount < Math.min(st.shown || 0, results.length)) renderDict(false); }
   if (v === "word") renderWord(st.n);
   if (v === "settings") renderSettings();
@@ -697,7 +764,7 @@ window.addEventListener("popstate", (e) => {
   const st = e.state || { v: "home", d: 0 };
   // Forward to cards that were closed or to an old summary: there is nothing to show.
   if (isSession(st.v)) { history.back(); return; }
-  S = null;
+  S = PS = null;
   if (reloadPending) { location.reload(); return; }
   show(st);
 });
@@ -749,6 +816,7 @@ function renderHome() {
   const rev = reviewDue(now).length;
   $("h-review").hidden = rev === 0;
   $("h-review-n").textContent = rev;
+  renderHomePhrases();
 
   const learnedWords = Object.keys(P.cards).filter((k) => isLearned(+k)).length;
   const streak = streakDays();
@@ -1037,6 +1105,7 @@ let doneGroup = null;
 function doneAct(act) {
   if (act === "home") go("home", {}, true);
   else if (act === "open") back();
+  else if (act === "phrases") startPhrases(donePhraseSet, null, true);
   else startSession(act, act === "practice" ? doneGroup : curKey(), true);
 }
 $("d-main").addEventListener("click", () => doneAct($("d-main").dataset.act));
@@ -1171,6 +1240,221 @@ $("th-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-key]");
   if (b) go("group", { key: b.dataset.key });
 });
+
+/* ---------- Phrases ---------- */
+
+const PHRASES = window.PHRASES;
+const PER_DAY = 7;
+const PHRASE = {};
+PHRASES.forEach(([, list], set) => list.forEach(([id, sr, ru, extra, fills]) => { PHRASE[id] = { set, sr, ru, extra, fills }; }));
+const PHRASE_IDS = PHRASES.map(([, list]) => list.map((p) => p[0]));
+const ALL_PHRASES = PHRASE_IDS.flat();
+
+// A phrase card is a word card plus f — the fill to show next, and t — the day it was last put together.
+function phr() { return P.ph || (P.ph = {}); }
+const phraseLearned = (id) => { const c = phr()[id]; return !!c && c.d.length >= P.set.need; };
+
+// The words to tap: no punctuation, and no capital letter to give away the start of a sentence.
+function phraseWords(sr) {
+  let start = true;
+  return sr.split(/\s+/).map((raw) => {
+    const w = raw.replace(/[.,!?]/g, ""), out = start ? w.charAt(0).toLowerCase() + w.slice(1) : w;
+    start = /[.!?]$/.test(raw);
+    return out;
+  });
+}
+
+function phraseTask(id, f) {
+  const p = PHRASE[id], fill = p.fills ? p.fills[f % p.fills.length] : ["", "", ""];
+  const put = (t, x) => cap(t.replace("{}", () => x));
+  const sr = put(p.sr, fill[0]), words = phraseWords(sr);
+  const others = p.fills ? shuffle(p.fills.filter((x) => x !== fill).flatMap((x) => x[0].split(" "))) : [];
+  const wrong = [];
+  for (const w of [...(fill[2] || "").split(" "), ...p.extra.split(" "), ...others]) {
+    if (w && wrong.length < 4 && !wrong.includes(w) && !words.includes(w)) wrong.push(w);
+  }
+  return { sr, ru: put(p.ru, fill[1]), words, tray: shuffle([...words, ...wrong]) };
+}
+
+// What is left to do: phrases whose day has come, then new ones in the order of the situations.
+function phraseQueue(ids) {
+  const c = phr(), now = Date.now();
+  return [...ids.filter((id) => c[id] && c[id].due <= now).sort((a, b) => c[a].due - c[b].due), ...ids.filter((id) => !c[id])];
+}
+function phrasesLeftToday() {
+  const today = dayKey(Date.now()), done = Object.values(phr()).filter((c) => c.t === today).length;
+  return Math.min(Math.max(0, PER_DAY - done), phraseQueue(ALL_PHRASES).length);
+}
+
+function renderHomePhrases() {
+  const left = phrasesLeftToday();
+  $("h-phrases-t").textContent = left ? "Фразы на сегодня" : "Ещё фразы";
+  $("h-phrases-sub").textContent = left ? "собрать из слов" : "на сегодня готово";
+  $("h-phrases-n").textContent = left || "";
+}
+$("h-phrases").addEventListener("click", () => startPhrases());
+
+function renderCatalogPhrases() {
+  const done = ALL_PHRASES.filter(phraseLearned).length;
+  $("c-p-count").textContent = done + " / " + ALL_PHRASES.length + " фраз";
+  $("c-p-sub").textContent = PHRASES.length + " ситуаций · магазин, кафе, соседи";
+  $("c-p-bar").style.width = (done / ALL_PHRASES.length * 100) + "%";
+}
+
+function renderPhrases() {
+  const left = phrasesLeftToday();
+  $("pl-total").textContent = ALL_PHRASES.filter(phraseLearned).length + " / " + ALL_PHRASES.length;
+  $("pl-start").textContent = left ? left + " " + plural(left, "фраза", "фразы", "фраз") + " на сегодня" : "Ещё фразы";
+  $("pl-list").innerHTML = PHRASES.map(([title], i) => {
+    const ids = PHRASE_IDS[i], done = ids.filter(phraseLearned).length, started = ids.some((id) => phr()[id]);
+    return '<button data-set="' + i + '" style="min-height:56px"><span class="two" style="font-size:16px;font-weight:' + (started ? 600 : 400) + '">' + esc(title) + '</span><span style="font-size:14px;flex:none;color:var(' + (started && done < ids.length ? "--accent" : "--fg-dim") + ')">' +
+      (done === ids.length ? "выучено" : done + "/" + ids.length) + '</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
+  }).join("");
+}
+$("pl-start").addEventListener("click", () => startPhrases());
+$("pl-list").addEventListener("click", (e) => { const b = e.target.closest("[data-set]"); if (b) go("phraseset", { set: +b.dataset.set }); });
+
+let openSet = 0;
+function renderPhraseSet() {
+  const ids = PHRASE_IDS[openSet], todo = phraseQueue(ids).length;
+  $("ps-title").textContent = PHRASES[openSet][0];
+  $("ps-count").textContent = ids.filter(phraseLearned).length + "/" + ids.length;
+  $("ps-list").innerHTML = ids.map((id) => {
+    const { sr, ru, fills } = PHRASE[id], put = (t, i) => esc(cap(fills ? t.replace("{}", () => fills[0][i]) : t));
+    return '<button data-id="' + id + '" aria-label="Произнести: ' + put(sr, 0) + '"><span class="two"><span class="s">' + put(sr, 0) + '</span><span class="t">' + put(ru, 1) + "</span>" +
+      (fills ? '<span class="t">или: ' + esc(fills.slice(1).map((f) => f[0]).join(" · ")) + "</span>" : "") +
+      '</span><span class="dot ' + (phraseLearned(id) ? "learned" : phr()[id] ? "learning" : "") + '"></span></button>';
+  }).join("");
+  $("ps-start").textContent = todo ? "Учить фразы" : "Повторить ещё раз";
+  $("ps-note").textContent = todo ? "До " + PER_DAY + " фраз за раз" : "Расписание не изменится";
+}
+$("ps-start").addEventListener("click", () => startPhrases(openSet));
+$("ps-list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-id]");
+  if (b) { const { sr, fills } = PHRASE[b.dataset.id]; speak(fills ? sr.replace("{}", () => fills[0][0]) : sr); }
+});
+
+let PS = null, donePhraseSet = null;
+// Starts a run over one situation, the given phrases, or everything.
+function startPhrases(set = null, only = null, replace = false) {
+  const ids = only || (set === null ? ALL_PHRASES : PHRASE_IDS[set]);
+  let queue = phraseQueue(ids).slice(0, set === null && phrasesLeftToday() || PER_DAY);
+  const practice = !queue.length;
+  if (practice) queue = shuffle([...ids]).slice(0, PER_DAY);
+  PS = { set, queue, practice, done: 0, start: Date.now(), again: {}, fill: {} };
+  go("phrase", {}, replace);
+  showPhrase();
+}
+
+function showPhrase() {
+  const id = PS.queue[0], c = phr()[id], fills = PHRASE[id].fills;
+  if (PS.fill[id] === undefined) PS.fill[id] = PS.practice && fills ? Math.floor(Math.random() * fills.length) : (c && c.f) || 0;
+  Object.assign(PS, phraseTask(id, PS.fill[id]), { picked: [], hinted: false, checked: false });
+  const total = PS.done + PS.queue.length;
+  $("ph-bar").style.width = (PS.done / total * 100) + "%";
+  $("ph-count").textContent = (PS.done + 1) + " / " + total;
+  $("ph-set").textContent = PHRASES[PHRASE[id].set][0];
+  $("ph-q").textContent = PS.ru;
+  for (const el of ["ph-tray", "ph-hint", "ph-check"]) $(el).hidden = false;
+  for (const el of ["ph-result", "ph-next"]) $(el).hidden = true;
+  $("phrase").scrollTop = 0;
+  renderTiles();
+}
+function renderTiles() {
+  $("ph-picked").innerHTML = PS.picked.map((t, i) => '<button data-i="' + i + '">' + esc(PS.tray[t]) + "</button>").join("");
+  $("ph-tray").innerHTML = PS.tray.map((w, t) => '<button data-t="' + t + '"' + (PS.picked.includes(t) ? " disabled" : "") + ">" + esc(w) + "</button>").join("");
+  $("ph-check").disabled = !PS.picked.length;
+}
+$("ph-tray").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-t]");
+  if (b && PS && !PS.checked) { PS.picked.push(+b.dataset.t); renderTiles(); }
+});
+$("ph-picked").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-i]");
+  if (b && PS && !PS.checked) { PS.picked.splice(+b.dataset.i, 1); renderTiles(); }
+});
+// Keeps the right beginning, drops the rest and puts the next word.
+$("ph-hint").addEventListener("click", () => {
+  if (!PS || PS.checked) return;
+  let k = 0;
+  while (k < PS.picked.length && PS.tray[PS.picked[k]] === PS.words[k]) k++;
+  if (k === PS.words.length && k === PS.picked.length) return;
+  PS.picked.length = k;
+  if (k < PS.words.length) PS.picked.push(PS.tray.findIndex((w, t) => w === PS.words[k] && !PS.picked.includes(t)));
+  PS.hinted = true;
+  renderTiles();
+});
+
+// Which of the given words stand right: the longest common subsequence with the answer.
+function wordsInPlace(given, answer) {
+  const L = Array.from({ length: given.length + 1 }, () => Array(answer.length + 1).fill(0));
+  for (let i = given.length - 1; i >= 0; i--) for (let j = answer.length - 1; j >= 0; j--) L[i][j] = given[i] === answer[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ok = given.map(() => false);
+  for (let i = 0, j = 0; i < given.length && j < answer.length;) {
+    if (given[i] === answer[j]) { ok[i] = true; i++; j++; }
+    else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  return ok;
+}
+
+$("ph-check").addEventListener("click", () => {
+  if (!PS || PS.checked || !PS.picked.length) return;
+  PS.checked = true;
+  const id = PS.queue.shift(), now = Date.now(), given = PS.picked.map((t) => PS.tray[t]);
+  const exact = given.join(" ") === PS.words.join(" ");
+  const right = exact || [...given].sort().join(" ") === [...PS.words].sort().join(" ");
+  const clean = right && !PS.hinted;
+  if (!right) PS.again[id] = (PS.again[id] || 0) + 1;
+  if (!PS.practice) {
+    const c = schedule(phr()[id], clean ? 2 : 0, now).c;
+    c.f = PS.fill[id] + (clean ? 1 : 0);
+    if (clean) c.t = dayKey(now);
+    phr()[id] = c;
+    P.days[dayKey(now)] = (P.days[dayKey(now)] || 0) + 1;
+    save();
+  }
+  if (clean) PS.done++; else PS.queue.splice(Math.min(2, PS.queue.length), 0, id);
+
+  const place = right ? given.map(() => true) : wordsInPlace(given, PS.words);
+  $("ph-picked").innerHTML = given.map((w, i) => '<button disabled class="' + (place[i] ? "ok" : "bad") + '">' + esc(w) + "</button>").join("");
+  $("ph-verdict").textContent = exact ? "Верно" : right ? "Верно. Обычный порядок такой" : "Правильно так";
+  $("ph-verdict").style.color = right ? "" : "var(--accent)";
+  $("ph-answer").textContent = PS.sr;
+  $("ph-again").textContent = clean ? "" : "Фраза ещё вернётся";
+  $("ph-again").hidden = clean;
+  $("ph-speak").hidden = !canSpeak();
+  for (const el of ["ph-tray", "ph-hint", "ph-check"]) $(el).hidden = true;
+  for (const el of ["ph-result", "ph-next"]) $(el).hidden = false;
+  if (P.set.speak) speak(PS.sr);
+});
+$("ph-speak").addEventListener("click", () => { if (PS) speak(PS.sr); });
+$("ph-next").addEventListener("click", () => {
+  if (!PS || !PS.checked) return;
+  if (PS.queue.length) showPhrase(); else finishPhrases();
+});
+
+function finishPhrases() {
+  const s = PS, mins = Math.max(1, Math.round((Date.now() - s.start) / MIN));
+  const wrong = Object.values(s.again).reduce((a, b) => a + b, 0), missed = Object.keys(s.again);
+  donePhraseSet = s.set;
+  $("d-title").textContent = "Bravo!";
+  $("d-sub").textContent = s.practice ? "Повторение закончено. Расписание не менялось." : "Собрано: " + s.done + " " + plural(s.done, "фраза", "фразы", "фраз") + ".";
+  $("d-group").hidden = true;
+  const stat = (v, l, accent) => '<div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:28px;font-weight:600' + (accent ? ";color:var(--accent)" : "") + '">' + v + '</div><div class="dim small">' + l + "</div></div>";
+  $("d-stats").innerHTML = stat(mins + " мин", "времени") + stat(wrong, plural(wrong, "ошибка", "ошибки", "ошибок"), wrong > 0);
+  $("d-missed").hidden = !missed.length;
+  $("d-missed").innerHTML = '<div class="dim" style="font-size:14px">Где ошибся</div>' + missed.map((id) => {
+    const t = phraseTask(id, s.fill[id]);
+    return '<div style="display:flex;flex-direction:column;gap:2px"><span class="serif" style="font-size:17px">' + esc(t.sr) + '</span><span class="dim" style="font-size:14px">' + esc(t.ru) + "</span></div>";
+  }).join("");
+  $("d-main").hidden = false;
+  $("d-main").textContent = "Ещё фразы";
+  $("d-main").dataset.act = "phrases";
+  $("d-home").textContent = "На главную";
+  $("d-home").dataset.act = "home";
+  PS = null;
+  go("done", {}, true);
+}
 
 /* ---------- Grammar ---------- */
 
